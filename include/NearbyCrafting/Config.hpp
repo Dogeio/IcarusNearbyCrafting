@@ -13,6 +13,15 @@ namespace NearbyCrafting
     inline constexpr std::uint8_t deposit_modifier_control = 1U << 1U;
     inline constexpr std::uint8_t deposit_modifier_alt = 1U << 2U;
 
+    inline constexpr double minimum_scan_radius_meters = 1.0;
+    inline constexpr double maximum_scan_radius_meters = 500.0;
+    inline constexpr std::size_t minimum_nearby_inventories = 1;
+    inline constexpr std::size_t maximum_nearby_inventories = 256;
+    inline constexpr int minimum_bench_cache_refresh_milliseconds = 1000;
+    inline constexpr int maximum_bench_cache_refresh_milliseconds = 600000;
+    inline constexpr int minimum_player_cache_refresh_milliseconds = 100;
+    inline constexpr int maximum_player_cache_refresh_milliseconds = 30000;
+
     struct Config
     {
         bool enabled{true};

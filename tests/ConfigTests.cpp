@@ -94,6 +94,48 @@ auto main() -> int
         expect(!valid.config.exclude_client_only_inventories, "client-only setting should be applied");
         expect(!valid.config.exclude_remove_only_inventories, "remove-only setting should be applied");
 
+        const auto valid_numeric_limits = load_text_config(
+            "valid-numeric-limits",
+            "ScanRadiusMeters=500.0\n"
+            "MaxNearbyInventories=256\n"
+            "BenchCacheRefreshMilliseconds=600000\n"
+            "PlayerCacheRefreshMilliseconds=100\n");
+        expect(valid_numeric_limits.warnings.empty(), "documented numeric limits should be accepted");
+        expect(
+            valid_numeric_limits.config.scan_radius_centimeters == 50000.0,
+            "the maximum documented scan radius should be accepted");
+        expect(
+            valid_numeric_limits.config.max_nearby_inventories == 256,
+            "the maximum documented inventory limit should be accepted");
+        expect(
+            valid_numeric_limits.config.bench_cache_refresh_milliseconds == 600000,
+            "the maximum documented bench refresh should be accepted");
+        expect(
+            valid_numeric_limits.config.player_cache_refresh_milliseconds == 100,
+            "the minimum documented player refresh should be accepted");
+
+        const auto invalid_numeric_limits = load_text_config(
+            "invalid-numeric-limits",
+            "ScanRadiusMeters=500.1\n"
+            "MaxNearbyInventories=257\n"
+            "BenchCacheRefreshMilliseconds=999\n"
+            "PlayerCacheRefreshMilliseconds=30001\n");
+        expect(
+            invalid_numeric_limits.warnings.size() == 4,
+            "values outside the documented numeric limits should be rejected");
+        expect(
+            invalid_numeric_limits.config.scan_radius_centimeters == 2000.0,
+            "an excessive radius should retain the default");
+        expect(
+            invalid_numeric_limits.config.max_nearby_inventories == 96,
+            "an excessive inventory limit should retain the default");
+        expect(
+            invalid_numeric_limits.config.bench_cache_refresh_milliseconds == 30000,
+            "a too-short bench refresh should retain the default");
+        expect(
+            invalid_numeric_limits.config.player_cache_refresh_milliseconds == 1000,
+            "a too-long player refresh should retain the default");
+
         const auto empty_reload_key = load_text_config(
             "empty-reload-key",
             "ReloadConfigKey=\n");

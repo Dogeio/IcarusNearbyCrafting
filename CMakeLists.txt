@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(NearbyCrafting VERSION 1.3.7 LANGUAGES CXX)
+project(NearbyCrafting VERSION 1.4.0 LANGUAGES CXX)
 
 include(CTest)
 
@@ -33,6 +33,7 @@ add_library(${TARGET} SHARED
     src/Features.cpp
     src/InventorySources.cpp
     src/NativeHooks.cpp
+    src/RepairBench.cpp
     src/NearbyCraftingMod.cpp
     src/RuntimeSafety.cpp
     src/dllmain.cpp
@@ -42,6 +43,8 @@ target_include_directories(${TARGET} PRIVATE include)
 target_link_libraries(${TARGET} PUBLIC UE4SS Unreal DynamicOutput fmt PolyHook_2 Zydis Zycore asmjit asmtk)
 target_compile_features(${TARGET} PRIVATE cxx_std_23)
 target_compile_definitions(${TARGET} PRIVATE
+    ZYDIS_STATIC_BUILD
+    ZYCORE_STATIC_BUILD
     WIN32_LEAN_AND_MEAN
     NOMINMAX
     UE_BUILD_SHIPPING=1
@@ -98,4 +101,9 @@ if(BUILD_TESTING)
     target_include_directories(NearbyCraftingConfigTests PRIVATE include)
     target_compile_features(NearbyCraftingConfigTests PRIVATE cxx_std_23)
     add_test(NAME NearbyCraftingConfigTests COMMAND NearbyCraftingConfigTests)
+
+    add_executable(NearbyCraftingRepairMaterialCountsTests tests/RepairMaterialCountsTests.cpp)
+    target_include_directories(NearbyCraftingRepairMaterialCountsTests PRIVATE include)
+    target_compile_features(NearbyCraftingRepairMaterialCountsTests PRIVATE cxx_std_23)
+    add_test(NAME NearbyCraftingRepairMaterialCountsTests COMMAND NearbyCraftingRepairMaterialCountsTests)
 endif()

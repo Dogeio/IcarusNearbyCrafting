@@ -129,6 +129,25 @@ namespace NearbyCrafting
             RC::Unreal::FProperty* transfer_type_property{};
         };
 
+        struct RepairBenchBindings
+        {
+            RC::Unreal::FProperty* character{};
+            RC::Unreal::FProperty* repair_list{};
+            RC::Unreal::FProperty* materials_out{};
+            RC::Unreal::FProperty* repair_materials{};
+            RC::Unreal::UFunction* find_stacks{};
+            RC::Unreal::FProperty* stacks_item{};
+            RC::Unreal::FProperty* stacks_return{};
+            RC::Unreal::FProperty* stacks_count{};
+        };
+
+        static auto repair_bench_post_hook(
+            RC::Unreal::UnrealScriptFunctionCallableContext& context, void* custom_data) -> void;
+        auto install_repair_bench_hook() -> bool;
+        auto augment_repair_bench_materials(
+            RC::Unreal::UnrealScriptFunctionCallableContext& context,
+            RC::Unreal::UFunction* function) -> void;
+
         static auto pre_hook(RC::Unreal::UnrealScriptFunctionCallableContext& context, void* custom_data) -> void;
         static auto server_queue_hook(
             RC::Unreal::UObject* processing_component,
@@ -241,6 +260,7 @@ namespace NearbyCrafting
         std::vector<std::wstring> m_normalized_deposit_container_exclusions{};
         std::unordered_set<std::wstring> m_normalized_crafting_container_exclusions{};
         std::vector<std::unique_ptr<HookBinding>> m_hooks{};
+        RepairBenchBindings m_repair_bench_bindings{};
         std::unique_ptr<PLH::x64Detour> m_server_queue_detour{};
         std::uint64_t m_server_queue_trampoline{};
         std::uint64_t m_server_queue_native_target{};

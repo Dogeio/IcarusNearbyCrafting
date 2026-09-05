@@ -218,6 +218,31 @@ namespace NearbyCrafting
                     STR("[NearbyCrafting] Nearby inventory repairs are disabled by configuration; no native repair hook was installed.\n"));
             }
 
+            if (repair_hook_active)
+            {
+                auto repair_bench_active = false;
+                try
+                {
+                    repair_bench_active = install_repair_bench_hook();
+                }
+                catch (const std::exception& exception)
+                {
+                    Output::send<LogLevel::Warning>(
+                        STR("[NearbyCrafting] Repair Bench hook setup failed safely: {}\n"),
+                        narrow_ascii(exception.what()));
+                }
+                catch (...)
+                {
+                    Output::send<LogLevel::Warning>(
+                        STR("[NearbyCrafting] Repair Bench hook setup failed safely with an unknown exception.\n"));
+                }
+                if (!repair_bench_active)
+                {
+                    Output::send<LogLevel::Warning>(
+                        STR("[NearbyCrafting] Repair Bench bulk material lookup is unavailable; nearby inventory repairs remain active.\n"));
+                }
+            }
+
             auto deposit_active = false;
             if (m_config.deposit_enabled)
             {

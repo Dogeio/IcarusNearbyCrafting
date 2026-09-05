@@ -85,14 +85,16 @@ still require a restart, as listed below.
 - `Enabled` turns the mod on or off.
 - `ReloadConfigKey` sets the key used to reload live-safe settings. The default is `F5`.
   Set it to `NONE` or leave it empty to disable live configuration reload.
-- `ScanRadiusMeters` controls how far crafting, inventory repairs, and deposit can reach.
-- `MaxNearbyInventories` limits how many nearby inventories can be checked. Storage
+- `ScanRadiusMeters` controls how far crafting, repairs, and deposit can reach
+  (`1.0` to `500.0` metres, inclusive).
+- `MaxNearbyInventories` limits how many nearby inventories can be checked (`1` to
+  `256`, inclusive). Storage
   containers fill this limit first; crafting-station inventories are added afterward.
 - `IncludeBenchInventories` controls whether nearby crafting stations can supply items.
 - `CraftingExcludedContainers` is a comma-separated list of container Blueprint class
   names that crafting and repairs must skip. Search `UE4SS.log` for `Deposit container identifier`
   and copy the value. Identifiers generally look like `BP_Bench_Name_C`.
-- `RepairsEnabled` enables nearby inventory repairs. Set it to `false` and restart Icarus
+- `RepairsEnabled` enables nearby inventory and Repair Bench repairs. Set it to `false` and restart Icarus
   to skip native repair-hook installation when troubleshooting compatibility problems.
 - `DepositExcludedItems` is a comma-separated list of full in-game item names that
   must remain in the backpack, such as `Composite Arrow, 12-Gauge Slug`.
@@ -109,9 +111,9 @@ still require a restart, as listed below.
 - `DepositIncludeBenchInventories` independently controls whether the shortcut can
   deposit into crafting stations. Set it to `false` for chests and storage containers only.
 - `BenchCacheRefreshMilliseconds` controls the backup refresh interval for stationary
-  crafting stations. The default is recommended.
+  crafting stations (`1000` to `600000` milliseconds, inclusive). The default is recommended.
 - `PlayerCacheRefreshMilliseconds` controls how quickly nearby items update while your
-  character moves. The default is recommended.
+  character moves (`100` to `30000` milliseconds, inclusive). The default is recommended.
 - The two `Exclude...Inventories` settings protect special-purpose game inventories and
   should normally stay enabled.
 

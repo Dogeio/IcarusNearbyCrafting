@@ -416,21 +416,33 @@ namespace NearbyCrafting
                 }
                 else if (key == "scanradiusmeters")
                 {
-                    result.config.scan_radius_centimeters = in_range(parse_double(value), 1.0, 100.0) * 100.0;
+                    result.config.scan_radius_centimeters = in_range(
+                        parse_double(value),
+                        minimum_scan_radius_meters,
+                        maximum_scan_radius_meters) * 100.0;
                 }
                 else if (key == "maxnearbyinventories")
                 {
-                    const auto parsed = in_range(parse_integer(value), 1LL, 256LL);
+                    const auto parsed = in_range(
+                        parse_integer(value),
+                        static_cast<long long>(minimum_nearby_inventories),
+                        static_cast<long long>(maximum_nearby_inventories));
                     result.config.max_nearby_inventories = static_cast<std::size_t>(parsed);
                 }
                 else if (key == "benchcacherefreshmilliseconds" || key == "cacherefreshmilliseconds")
                 {
-                    const auto parsed = in_range(parse_integer(value), 1000LL, 600000LL);
+                    const auto parsed = in_range(
+                        parse_integer(value),
+                        static_cast<long long>(minimum_bench_cache_refresh_milliseconds),
+                        static_cast<long long>(maximum_bench_cache_refresh_milliseconds));
                     result.config.bench_cache_refresh_milliseconds = static_cast<int>(parsed);
                 }
                 else if (key == "playercacherefreshmilliseconds")
                 {
-                    const auto parsed = in_range(parse_integer(value), 100LL, 30000LL);
+                    const auto parsed = in_range(
+                        parse_integer(value),
+                        static_cast<long long>(minimum_player_cache_refresh_milliseconds),
+                        static_cast<long long>(maximum_player_cache_refresh_milliseconds));
                     result.config.player_cache_refresh_milliseconds = static_cast<int>(parsed);
                 }
                 else if (key == "includebenchinventories")

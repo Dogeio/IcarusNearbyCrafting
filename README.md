@@ -18,6 +18,10 @@ matching backpack items into nearby inventories.
 
 ## Full Installation
 
+NearbyCrafting is a native UE4SS mod. It does not go in `Content/Paks`.
+Linux users should also follow the
+[Proton/Wine setup steps](#linux-protonwine-including-amp-servers) below.
+
 Use these steps if you downloaded the full package, including the experimental version
 of UE4SS. If you already have **a recent UE4SS version** and other mods installed,
 use the mod-only steps below instead.
@@ -56,6 +60,81 @@ That being said, having the `ue4ss` folder does NOT 100% mean the installed vers
 
 This method does not replace your existing `dwmapi.dll`, `UE4SS.dll`, or UE4SS config.
 Back up your current `NearbyCrafting.ini` before replacing an older version of NearbyCrafting.
+
+## Linux (Proton/Wine) (e.g. AMP servers)
+
+When running the Windows game or dedicated server through Proton/Wine, follow the
+installation steps above, then configure Wine to load the bundled `dwmapi.dll` proxy.
+Wine can use its built-in `dwmapi` instead, leaving UE4SS and NearbyCrafting unloaded
+even though the game or server starts normally.
+
+For dedicated servers, install beside `IcarusServer-Win64-Shipping.exe` in the server's
+`Icarus/Binaries/Win64` directory. Place `dwmapi.dll` there, with the mod at
+`ue4ss/Mods/NearbyCrafting`, just as in the client installation.
+
+### Steam clients and launchers with environment-variable support
+
+For Steam clients, open Icarus's `Properties`, then `General`, and set `Launch Options` to:
+
+```text
+WINEDLLOVERRIDES="dwmapi=n,b" %command%
+```
+
+Keep any existing launch arguments after `%command%`. If you already set
+`WINEDLLOVERRIDES`, add `dwmapi=n,b` to that same value, separated from other overrides
+with a semicolon, rather than replacing them.
+
+For dedicated-server shell launch scripts, export the variable before starting Proton/Wine:
+
+```sh
+export WINEDLLOVERRIDES="dwmapi=n,b"
+```
+
+For Lutris or container wrappers with environment settings, use `WINEDLLOVERRIDES` as
+the name and `dwmapi=n,b` as the value. This is an environment setting, not a game/server
+command-line argument. It tells Wine to try the native DLL first, then its built-in
+implementation.
+
+### AMP servers without an environment-variable field
+
+An AMP user reported success with Ubuntu, GE-Proton11-5, and AMP 2.8.0.4 by setting
+the override in the server's Wine prefix instead. Their prefix was located at
+`<instance>/icarus/.proton/compatdata/pfx/`; confirm the prefix used by your own instance.
+
+1. Stop the server and wait for its Proton/Wine processes to exit. Wine can overwrite
+   edits to `user.reg` when it shuts down.
+2. Back up the prefix's `user.reg`, then open it as the account that runs the server.
+3. Find the following section and add or update its `dwmapi` entry. If the section
+   does not exist, add it. Preserve any other overrides in the section.
+
+```ini
+[Software\\Wine\\DllOverrides]
+"dwmapi"="native,builtin"
+```
+
+If you edited as root, restore the file's ownership to the server account before
+restarting. Editors and tools such as `sed -i` can replace the file with a root-owned
+copy, preventing Wine from writing to it.
+
+Start the server again and check the log as described below. The reporting user needed
+to repeat the fix after Icarus updates; if loading stops after an update, check that the
+proxy, mod files, and override are still present in the installation and prefix AMP uses.
+
+### Checking that UE4SS and NearbyCrafting loaded
+
+After starting the game or server, check `Icarus/Binaries/Win64/ue4ss/UE4SS.log` for
+fresh entries from that launch. If no log is created, check the loader placement, DLL
+override, active Wine prefix, and file permissions first. An old log alone does not
+confirm a successful load.
+
+Once UE4SS is logging, look for `Starting C++ mod 'NearbyCrafting'` and NearbyCrafting's
+initialization messages, and inspect any errors. On a dedicated server, recipes showing
+as craftable on the client while crafting cannot consume nearby resources can indicate
+that the server-side mod has not loaded. Use the same mod version on the server and
+participating clients, as described under [Multiplayer](#multiplayer).
+
+Thanks to [hauntedghost506](https://www.nexusmods.com/icarus/mods/290?tab=posts) for
+reporting and documenting this workaround!
 
 ## UE4SS Configuration
 
